@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Web Hub</title>
+<meta name="claude:search" content="Web Hub, a personal assistant style phone-first daily planner with a Termux-style black terminal look and multicolor monospace text, written entirely in Manglish. It has a weekly routine, tomorrow morning setup, tickable life/year/month/week goals, free notes, a profile with monthly achievements, and named terminal-style projects you can swipe between. Similar to a to-do list or habit tracker.">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0c0e0d"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#0c0e0d;--bg2:#141817;--ln:#262c29;--g:#6fcf97;--c:#6cb6ff;--y:#e3c565;--o:#e8a15f;--m:#b79cf0;--r:#f08080;--dim:#8a948e;--tx:#dde5e0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--ln)}
+header b{color:var(--g)}
+#lang{background:var(--bg2);color:var(--tx);border:1px solid var(--ln);font:inherit;font-size:13px;padding:6px;border-radius:0}#pbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--c);background:none;color:var(--c);font:inherit;font-size:18px}
+#pager{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0}
+#pager::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:14px;min-width:0}
+nav{display:flex;border-top:1px solid var(--ln);background:var(--bg2)}
+nav button{flex:1;background:none;border:0;color:var(--dim);font:inherit;padding:10px 2px;font-size:13px}
+nav button.on{color:var(--g);box-shadow:inset 0 2px var(--g)}
+h2{font-size:15px;margin:20px 0 8px;color:var(--y);font-weight:700}
+h2:first-child{margin-top:0}
+.cur::after{content:""}
+@keyframes bl{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.cur::after{animation:none}}
+.grid{display:flex;flex-wrap:wrap;gap:8px}.grid .tile{width:92px;min-height:92px}.grid .th{height:68px}.pcard{display:block;width:100%;text-align:left;color:var(--tx);font:inherit}.del{border:1px solid var(--r);color:var(--r);background:none;font:inherit;padding:4px 12px}.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.hero{border:1px solid var(--ln);padding:14px;margin-bottom:12px;background:var(--bg2)}.hd{font-size:26px;font-weight:700;color:var(--g);line-height:1.2}.bar{height:6px;background:var(--ln);margin:12px 0 8px}.bar i{display:block;height:100%;background:var(--g)}.seg{display:flex;border:1px solid var(--ln);margin:12px 0}.seg button{flex:1;background:none;border:0;color:var(--dim);font:inherit;padding:9px 2px}.seg button.on{background:var(--g);color:#000;font-weight:700}.rem{border:1px dashed var(--o);color:var(--o);padding:8px 10px;margin:10px 0}
+.card{border:1px solid var(--ln);padding:10px;margin:8px 0;background:var(--bg2)}
+.dim{color:var(--dim)}
+.it{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln)}
+.it .tm{color:var(--c);flex:none;font-size:13px}
+.it .tx{flex:1;word-break:break-word}
+.it.dn .tx{color:var(--dim);text-decoration:line-through}
+.it.ghost{opacity:.5}
+.bx{background:none;border:0;color:var(--g);font:inherit;padding:4px 2px;flex:none}
+.rm{background:none;border:0;color:var(--r);font:inherit;padding:4px 8px;flex:none}
+.add{display:flex;gap:6px;margin-top:8px}
+.add input{background:var(--bg);border:1px solid var(--ln);color:var(--tx);font:inherit;padding:8px;min-width:0;border-radius:0}
+.add .in-x{flex:1}
+.add .in-t{width:92px;color:var(--c)}
+.add button,.btn{background:none;border:1px solid var(--g);color:var(--g);font:inherit;padding:8px 12px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chip{flex:none;background:none;border:1px solid var(--ln);color:var(--dim);font:inherit;padding:5px 10px}
+.chip.on{border-color:var(--y);color:var(--y)}
+.cnt{float:right;color:var(--dim);font-weight:400}
+.nt{width:100%;background:var(--bg);border:0;border-bottom:1px solid var(--ln);color:var(--y);font:inherit;font-weight:700;padding:6px 0;margin-bottom:8px;border-radius:0}textarea{width:100%;min-height:90px;background:var(--bg);border:1px solid var(--ln);color:var(--tx);font:inherit;padding:8px;border-radius:0;resize:vertical}
+#prof{position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:20;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);display:none}
+#prof.on{display:block}
+.pj{display:flex;flex-direction:column;overflow:hidden;padding:0}
+#pchips{padding:8px 14px 0}
+#ipager{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0}
+#ipager::-webkit-scrollbar{display:none}
+.term{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:row;gap:6px;min-width:0;padding:8px 10px 8px 14px}.main{flex:1;display:flex;flex-direction:column;min-width:0}.lk{display:none;margin:0 0 6px}.lk.on{display:flex}.side{flex:0 0 62px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;border-left:1px solid var(--ln);padding-left:6px;scrollbar-width:none}.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;width:54px;min-height:54px;flex:none;border:1px solid var(--ln);background:var(--bg2);color:var(--tx);font:inherit;padding:3px;overflow:hidden;cursor:pointer}.tile small{font-size:10px;max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}.tile b{font-size:12px}.add2{border-style:dashed;border-color:var(--g);color:var(--g);font-size:20px}.th{width:100%;height:40px;object-fit:cover}.k-pdf{color:var(--r)}.k-video{color:var(--m)}.k-image{color:var(--c)}.k-link{color:var(--y)}.k-audio{color:var(--o)}.k-file{color:var(--g)}#vw{position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:20;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);display:none}#vw.on{display:block}
+.out{flex:1;overflow-y:auto;word-break:break-word;white-space:pre-wrap}
+.pr{display:flex;gap:6px;align-items:center;border-top:1px solid var(--ln);padding-top:8px}
+.ps{color:var(--g);flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmd{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);font:inherit}
+.g{color:var(--g)}.c{color:var(--c)}.y{color:var(--y)}.o{color:var(--o)}.m{color:var(--m)}.r{color:var(--r)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+</style></head>
+<body>
+<header><span><b>Web Hub</b></span><span style="display:flex;gap:8px;align-items:center"><select id="lang" aria-label="Language"><option value="mg">Manglish</option><option value="en">English</option><option value="ml">മലയാളം</option></select><button id="pbtn" data-a="prof" aria-label="Profile">@</button></span></header>
+<div id="pager">
+<section class="pg" id="p0"></section>
+<section class="pg" id="p1"></section>
+<section class="pg" id="p2"></section>
+<section class="pg pj" id="p3"><div class="chips" id="pchips"></div><div id="ipager"></div></section>
+</section>
+</div>
+<nav id="nav"><button data-n="0">Today</button><button data-n="1">Lakshyam</button><button data-n="2">Notes</button><button data-n="3">Projects</button></nav>
+<div id="prof"></div><div id="vw"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8);
+const pad=n=>String(n).padStart(2,'0');
+const kd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CH=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const ORD=[1,2,3,4,5,6,0];
+const KEY='ente-plan-manglish-v1';
+let S={week:{0:[],1:[],2:[],3:[],4:[],5:[],6:[]},extras:{},done:{},goals:{life:[],year:[],month:[],week:[]},notes:[],projects:[],home:{id:'home',name:'home',files:{},out:[]},sel:new Date().getDay()};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const tom=()=>new Date(Date.now()+864e5);
+const byT=(a,b)=>(a.t||'99:99').localeCompare(b.t||'99:99');
+const itemsFor=d=>[...(S.week[d.getDay()]||[]).map(i=>({...i,ex:0})),...(S.extras[kd(d)]||[]).map(i=>({...i,ex:1}))].sort(byT);
+const GB=[['life','Jeevithathile Lakshyangal','c'],['year','Ee Year','y'],['month','Ee Month','o'],['week','Ee Week','g']];
+const allGoals=()=>GB.flatMap(g=>S.goals[g[0]]);
+let remind=(()=>{const l=allGoals().filter(g=>!g.d);return l.length?l[Math.floor(Math.random()*l.length)].x:''})();
+
+function row(it,date,del){const k=date+'|'+it.id,on=S.done[k];
+return `<div class="it ${on?'dn':''}"><button class="bx" data-a="tick" data-k="${k}">${on?'[x]':'[ ]'}</button><span class="tm">${esc(it.t||'--:--')}</span><span class="tx">${esc(it.x)}</span>${del?`<button class="rm" data-a="${del}" data-id="${it.id}" data-d="${date}">x</button>`:''}</div>`}
+function addRow(a,d,time,ph){return `<div class="add"><input class="in-x" placeholder="${ph}" data-e>${time?'<input class="in-t" type="time">':''}<button data-a="${a}" ${d?`data-d="${d}"`:''}>+</button></div>`}
+
+function rInnu(){
+ const n=new Date(),a=kd(n),tm=tom(),b=kd(tm),list=itemsFor(n),dn=list.filter(i=>S.done[a+'|'+i.id]).length,pc=list.length?Math.round(dn/list.length*100):0,T=S.tab||'today';
+ let h=`<div class="hero"><div class="hd">${DN[n.getDay()]}</div><div class="dim">${pad(n.getDate())} ${MN[n.getMonth()]} ${n.getFullYear()}</div><div class="bar"><i style="width:${pc}%"></i></div><div class="c">${dn}/${list.length} cheythu, ${streak()} day streak</div></div>`;
+ if(remind)h+=`<div class="rem">Ormma: ${esc(remind)}</div>`;
+ h+=`<div class="seg">${[['today','Today'],['tomorrow','Nale'],['week','Week Plan']].map(x=>`<button class="${T==x[0]?'on':''}" data-a="tab" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+ if(T=='today'){
+  h+=list.length?list.map(i=>row(i,a,i.ex?'delEx':'')).join(''):'<div class="dim">Innu onnum illa. Week Plan-il cherkku.</div>';
+  h+=addRow('addEx',a,1,'innathekku mathram...');
+  h+=`<h2>Focus Timer</h2><div class="card"><div class="o" id="ft" style="font-size:40px;text-align:center">25:00</div><div class="chips" style="justify-content:center">${[5,10,25,45].map(m=>`<button class="chip" data-a="fset" data-m="${m}">${m}m</button>`).join('')}</div><div class="add"><input class="in-x" id="fm" type="number" min="1" max="999" inputmode="numeric" placeholder="ishtamulla minutes"><button data-a="fcustom">set</button></div><div class="add"><button class="btn" id="fgo" data-a="ft" style="flex:1">${FT.id?'pause':(FT.s<FT.t&&FT.s>0?'resume':'start')}</button><button class="btn" data-a="frs" style="flex:1;border-color:var(--o);color:var(--o)">restart</button></div></div>`;
+ }else if(T=='tomorrow'){
+  const ex=(S.extras[b]||[]).slice().sort(byT);
+  h+=`<div class="card"><span class="c">Innu ${dn}/${list.length} cheythu.</span><br><span class="dim">Nale ${DN[tm.getDay()]} raavile enthu venam? Thaazhe ezhuthu.</span></div>`;
+  h+=(S.week[tm.getDay()]||[]).slice().sort(byT).map(i=>`<div class="it ghost"><span class="tm">${esc(i.t||'--:--')}</span><span class="tx">${esc(i.x)}</span></div>`).join('');
+  h+=ex.map(i=>`<div class="it"><span class="tm">${esc(i.t||'--:--')}</span><span class="tx y">${esc(i.x)}</span><button class="rm" data-a="delEx" data-id="${i.id}" data-d="${b}">x</button></div>`).join('');
+  h+=addRow('addEx',b,1,'nale raavile...');
+ }else{
+  h+=`<div class="chips">${ORD.map(d=>`<button class="chip ${S.sel==d?'on':''}" data-a="sel" data-d="${d}">${CH[d]}</button>`).join('')}</div>`;
+  const w=(S.week[S.sel]||[]).slice().sort(byT);
+  h+=w.length?w.map(i=>`<div class="it"><span class="tm">${esc(i.t||'--:--')}</span><span class="tx">${esc(i.x)}</span><button class="rm" data-a="delW" data-id="${i.id}">x</button></div>`).join(''):`<div class="dim">${DN[S.sel]}: onnum illa.</div>`;
+  h+=addRow('addW','',1,DN[S.sel]+'-il cheyyendath...');
+ }
+ $('#p0').innerHTML=h;ftShow();
+}
+function rInnuOld(){
+ const n=new Date(),a=kd(n),tm=tom(),b=kd(tm),list=itemsFor(n),dn=list.filter(i=>S.done[a+'|'+i.id]).length;
+ const ex=(S.extras[b]||[]).slice().sort(byT);
+ let h=`<div class="g cur">&gt; Subhadinam! Innu ${DN[n.getDay()]}, ${pad(n.getDate())}-${pad(n.getMonth()+1)}-${n.getFullYear()}</div>`;
+ if(remind)h+=`<div class="rem">Ormma: ${esc(remind)}</div>`;
+ h+=`<h2>Innu <span class="cnt">${dn}/${list.length} cheythu</span></h2>`;
+ h+=list.length?list.map(i=>row(i,a,i.ex?'delEx':'')).join(''):'<div class="dim">Innu onnum illa. Thaazhe Aazhcha Plan-il cherkku.</div>';
+ h+=addRow('addEx',a,1,'innathekku mathram...');
+ h+=`<h2>Raathri Review</h2><div class="card"><span class="c">Innu ${dn}/${list.length} cheythu.</span><br><span class="dim">Nale raavile enthu venam? Thaazhe ezhuthi vekku.</span></div>`;
+ h+=`<h2>Nale Raavile <span class="cnt">${DN[tm.getDay()]}</span></h2>`;
+ h+=(S.week[tm.getDay()]||[]).slice().sort(byT).map(i=>`<div class="it ghost"><span class="tm">${esc(i.t||'--:--')}</span><span class="tx">${esc(i.x)}</span></div>`).join('');
+ h+=ex.map(i=>`<div class="it"><span class="tm">${esc(i.t||'--:--')}</span><span class="tx y">${esc(i.x)}</span><button class="rm" data-a="delEx" data-id="${i.id}" data-d="${b}">x</button></div>`).join('');
+ h+=addRow('addEx',b,1,'nale raavile...');
+ h+=`<h2>Focus Timer</h2><div class="card"><span class="o" id="ft" style="font-size:26px">25:00</span> <button class="btn" data-a="ft">start</button></div>`;
+ h+=`<h2>Aazhcha Plan</h2><div class="chips">${ORD.map(d=>`<button class="chip ${S.sel==d?'on':''}" data-a="sel" data-d="${d}">${CH[d]}</button>`).join('')}</div>`;
+ const w=(S.week[S.sel]||[]).slice().sort(byT);
+ h+=w.length?w.map(i=>`<div class="it"><span class="tm">${esc(i.t||'--:--')}</span><span class="tx">${esc(i.x)}</span><button class="rm" data-a="delW" data-id="${i.id}">x</button></div>`).join(''):`<div class="dim">${DN[S.sel]}: onnum illa.</div>`;
+ h+=addRow('addW','',1,DN[S.sel]+'-il cheyyendath...');
+ $('#p0').innerHTML=h;
+}
+function rGoals(){
+ let h='';
+ GB.forEach(([k,t,c])=>{const l=S.goals[k],d=l.filter(g=>g.d).length;
+ h+=`<h2 class="${c}">${t} <span class="cnt">${d}/${l.length}</span></h2>`;
+ h+=l.map(g=>`<div class="it ${g.d?'dn':''}"><button class="bx" data-a="gtick" data-g="${k}" data-id="${g.id}">${g.d?'[x]':'[ ]'}</button><span class="tx">${esc(g.x)}</span><button class="rm" data-a="gdel" data-g="${k}" data-id="${g.id}">x</button></div>`).join('')||'<div class="dim">Onnum illa.</div>';
+ h+=`<div class="add"><input class="in-x" placeholder="puthiya lakshyam..." data-e><button data-a="gadd" data-g="${k}">+</button></div>`});
+ $('#p1').innerHTML=h;
+}
+function rNotes(){
+ $('#p2').innerHTML=`<button class="btn" data-a="nadd">+ Puthiya Note</button>`+S.notes.map(n=>`<div class="card"><input class="nt" data-ntid="${n.id}" value="${esc(n.t||'')}" placeholder="Note-inte peru..."><textarea data-nid="${n.id}" placeholder="ezhuthikko...">${esc(n.x)}</textarea><button class="del" data-a="ndel" data-id="${n.id}">Delete</button></div>`).join('')||'';
+}
+function streak(){const s=new Set(Object.keys(S.done).filter(k=>S.done[k]).map(k=>k.split('|')[0]));let d=new Date(),n=0;if(!s.has(kd(d)))d=new Date(Date.now()-864e5);while(s.has(kd(d))){n++;d=new Date(d.getTime()-864e5)}return n}
+function rProf(){
+ const m=kd(new Date()).slice(0,7),gs=GB.flatMap(g=>S.goals[g[0]]).filter(g=>g.d&&g.d.slice(0,7)==m);
+ const ticks=Object.keys(S.done).filter(k=>S.done[k]&&k.startsWith(m)).length;
+ $('#prof').innerHTML=`<div class="add" style="justify-content:space-between;margin:0 0 10px"><b class="c">@ Njaan</b><button data-a="prof">adakku</button></div>
+ <h2>Ee Maasathe Achievement</h2>`+(gs.length?gs.map(g=>`<div class="it"><span class="g">[x]</span><span class="tx">${esc(g.x)}</span><span class="dim">${g.d.slice(8)}</span></div>`).join(''):'<div class="dim">Ee maasam innum onnum tick cheythittilla.</div>')+
+ `<h2>Kanakku</h2><div class="card"><span class="o">${streak()}</span> divasam thudarchayayi<br><span class="o">${ticks}</span> raavile karyam ee maasam cheythu<br><span class="o">${gs.length}</span> lakshyam ee maasam nediyedutthu</div>`;
+}
+
+/* terminal */
+const projs=()=>[S.home,...S.projects];
+const getP=id=>projs().find(p=>p.id==id);
+function rProj(){
+ const el=$('#p3');el.classList.remove('pj');
+ const p=S.projects.find(q=>q.id==S.open);
+ if(!p){S.open=null;
+  el.innerHTML=`<h2>Projects</h2><div class="add"><input class="in-x" id="np" placeholder="Project-inte peru..." data-e><button data-a="padd">Create</button></div>`+(S.projects.length?S.projects.map(q=>{const n=(q.items||[]).length;return `<button class="card pcard" data-a="popen" data-id="${q.id}"><b class="y">${esc(q.name)}</b><div class="dim">${n} item${n==1?'':'s'}${q.body?', '+esc(q.body.slice(0,40)):''}</div></button>`}).join(''):'<div class="dim" style="margin-top:12px">Project onnum illa. Mukalil peru ezhuthi Create amarthu.</div>');
+  return}
+ el.innerHTML=`<div class="ph"><button class="chip" data-a="pback">Back</button><button class="del" data-a="pdel" data-pid="${p.id}">Delete</button></div><input class="nt" data-pnid="${p.id}" value="${esc(p.name)}" style="font-size:18px"><textarea data-pbid="${p.id}" style="min-height:180px" placeholder="Ishtamullath ezhuthikko...">${esc(p.body||'')}</textarea><div class="add lk" id="l-${p.id}"><input class="in-x" placeholder="Video link (https://...)" data-e><button data-a="lsave" data-pid="${p.id}">save</button></div><h2>Photos, videos and files</h2><div class="grid" id="s-${p.id}">${sideH(p)}</div>`;
+ thumbs(p);
+}
+function rProjOld(go){
+ const ps=projs();
+ if(!S.home.out.length)S.home.out.push({c:'g',t:'Swagatham! Ithu ninte project terminal.'},{c:'c',t:'Puthiya project thudangan: puthiya project Hacking'},{c:'dim',t:'Sahaayam venel: help'});
+ $('#pchips').innerHTML=ps.map((p,i)=>`<button class="chip" data-a="goP" data-i="${i}">${esc(p.name)}</button>`).join('')+`<button class="chip g" data-a="newP">+ puthiyath</button>`;
+ $('#ipager').innerHTML=ps.map(p=>`<section class="term"><div class="main"><div class="ph"><b class="y">${esc(p.name)}</b>${p.id=='home'?'':`<button class="del" data-a="pdel" data-pid="${p.id}">Delete</button>`}</div><div class="out" id="o-${p.id}">${outH(p)}</div><div class="add lk" id="l-${p.id}"><input class="in-x" placeholder="video link (https://...)" data-e><button data-a="lsave" data-pid="${p.id}">save</button></div><div class="pr"><span class="ps">~/${esc(p.name)} $</span><input class="cmd" data-pid="${p.id}" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="command"></div></div><aside class="side" id="s-${p.id}">${sideH(p)}</aside></section>`).join('');
+ ps.forEach(p=>{const o=$('#o-'+p.id);o.scrollTop=o.scrollHeight});ps.forEach(thumbs);
+ if(go!=null)$('#ipager').scrollTo({left:go*$('#ipager').clientWidth});
+ chipOn();
+}
+const outH=p=>p.out.map(l=>`<div class="${l.c}">${esc(l.t)}</div>`).join('');
+function chipOn(){const ip=$('#ipager'),i=Math.round(ip.scrollLeft/Math.max(1,ip.clientWidth));document.querySelectorAll('#pchips .chip').forEach((c,j)=>c.classList.toggle('on',j==i))}
+function say(p,c,t){p.out.push({c,t});if(p.out.length>200)p.out.shift()}
+function run(p,line){
+ say(p,'dim','~/'+p.name+' $ '+line);
+ const w=line.trim().split(/\s+/),c=(w[0]||'').toLowerCase(),a=w.slice(1);
+ if(!c){}
+ else if(c=='help'){[['help','ee list kaanikku'],['puthiya project <peru>','puthiya project thudangu'],['projectukal','ellaa projectum kaanikku'],['kaanikku','ee projectile fayilukal'],['ezhuthu <fayil> <vakku>','fayilil ezhuthu'],['vaayikku <fayil>','fayil vaayikku'],['maayikku <fayil>','fayil maayikku'],['vrithiyakku','screen vrithiyakku'],['innu','innathe thiyathi']].forEach(x=>{say(p,'y',x[0]);say(p,'dim','   '+x[1])})}
+ else if(c=='puthiya'&&(a[0]||'').toLowerCase()=='project'){const nm=a.slice(1).join('-').slice(0,20);
+  if(!nm)say(p,'r','Peru venam. Udaharanam: puthiya project Hacking');
+  else if(projs().some(q=>q.name.toLowerCase()==nm.toLowerCase()))say(p,'r','Ee peru munpe und: '+nm);
+  else{S.projects.push({id:uid(),name:nm,files:{},out:[{c:'g',t:nm+' project thudangi!'},{c:'dim',t:'help ennu ezhuthiyaal sahaayam kittum.'}]});save();rProj(projs().length-1);return}}
+ else if(c=='projectukal')projs().forEach(q=>say(p,'m',q.name));
+ else if(c=='kaanikku'){const f=Object.keys(p.files);f.length?f.forEach(x=>say(p,'c',x)):say(p,'dim','Fayil onnum illa.')}
+ else if(c=='ezhuthu'){if(a.length<2)say(p,'r','Upayogam: ezhuthu <fayil> <vakku>');else{const f=a[0];p.files[f]=(p.files[f]?p.files[f]+'\n':'')+a.slice(1).join(' ');say(p,'g',f+'-il ezhuthi.')}}
+ else if(c=='vaayikku'){const f=a[0];if(f in p.files)p.files[f].split('\n').forEach(x=>say(p,'o',x));else say(p,'r','Fayil kandilla: '+(f||''))}
+ else if(c=='maayikku'){const f=a[0];if(f in p.files){delete p.files[f];say(p,'y',f+' maayichu.')}else say(p,'r','Fayil kandilla: '+(f||''))}
+ else if(c=='vrithiyakku'){p.out=[]}
+ else if(c=='innu')say(p,'c',DN[new Date().getDay()]+', '+kd(new Date()));
+ else say(p,'r','Manasilayilla: '+c+'. help ennu ezhuthu.');
+ save();const o=$('#o-'+p.id);o.innerHTML=outH(p);o.scrollTop=o.scrollHeight;
+}
+
+/* actions */
+const val=b=>{const r=b.closest('.add'),x=r.querySelector('.in-x'),t=r.querySelector('.in-t');const v=x.value.trim();x.value='';const tv=t?t.value:'';if(t)t.value='';return{v,t:tv}};
+const act={
+ prof(){rProf();$('#prof').classList.toggle('on')},
+ tick(b){const k=b.dataset.k;if(S.done[k])delete S.done[k];else S.done[k]=1;save();rInnu();rProf()},
+ addEx(b){const{v,t}=val(b);if(!v)return;const d=b.dataset.d;(S.extras[d]=S.extras[d]||[]).push({id:uid(),x:v,t});save();rInnu()},
+ delEx(b){const d=b.dataset.d;S.extras[d]=(S.extras[d]||[]).filter(i=>i.id!=b.dataset.id);save();rInnu()},
+ addW(b){const{v,t}=val(b);if(!v)return;S.week[S.sel].push({id:uid(),x:v,t});save();rInnu()},
+ delW(b){S.week[S.sel]=S.week[S.sel].filter(i=>i.id!=b.dataset.id);save();rInnu()},
+ sel(b){S.sel=+b.dataset.d;save();rInnu()},
+ gadd(b){const{v}=val(b);if(!v)return;S.goals[b.dataset.g].push({id:uid(),x:v,d:''});save();rGoals()},
+ gtick(b){const g=S.goals[b.dataset.g].find(i=>i.id==b.dataset.id);g.d=g.d?'':kd(new Date());save();rGoals();rProf()},
+ gdel(b){S.goals[b.dataset.g]=S.goals[b.dataset.g].filter(i=>i.id!=b.dataset.id);save();rGoals()},
+ nadd(){S.notes.unshift({id:uid(),x:''});save();rNotes()},
+ ndel(b){S.notes=S.notes.filter(n=>n.id!=b.dataset.id);save();rNotes()},
+ goP(b){$('#ipager').scrollTo({left:+b.dataset.i*$('#ipager').clientWidth,behavior:'smooth'})},
+ newP(){const i=$('#ipager .cmd:last-child');const all=document.querySelectorAll('#ipager .cmd');const cur=all[Math.round($('#ipager').scrollLeft/$('#ipager').clientWidth)]||all[0];cur.value='puthiya project ';cur.focus()},
+ ft(b){if(FT.id){clearInterval(FT.id);FT.id=0;FT.s=1500;b.textContent='start';ftShow()}else{FT.s=1500;FT.id=setInterval(()=>{FT.s--;ftShow();if(FT.s<=0){clearInterval(FT.id);FT.id=0;const e=$('#ft');if(e)e.textContent='Kazhinju! Vishramikku.'}},1000);b.textContent='nirthu'}}
+};
+const FT={t:1500,s:1500,id:0};act.tab=b=>{S.tab=b.dataset.t;save();rInnu()};
+function ftTick(){FT.s--;ftShow();if(FT.s<=0){clearInterval(FT.id);FT.id=0;FT.s=0;const e=$('#ft');if(e)e.textContent='Kazhinju! Vishramikku.';ftBtn()}}
+const ftBtn=()=>{const g=$('#fgo');if(g)g.textContent=FT.id?'pause':(FT.s<FT.t&&FT.s>0?'resume':'start')};
+const setT=m=>{clearInterval(FT.id);FT.id=0;FT.t=m*60;FT.s=FT.t;ftShow();ftBtn()};
+act.ft=()=>{if(FT.id){clearInterval(FT.id);FT.id=0}else{if(FT.s<=0)FT.s=FT.t;FT.id=setInterval(ftTick,1000)}ftShow();ftBtn()};
+act.frs=()=>{clearInterval(FT.id);FT.s=FT.t;FT.id=setInterval(ftTick,1000);ftShow();ftBtn()};
+act.fset=b=>setT(+b.dataset.m);
+act.fcustom=()=>{const f=$('#fm'),v=parseInt(f.value);if(v>0)setT(Math.min(v,999));f.value=''};
+const idb=new Promise(r=>{try{const q=indexedDB.open('saarathi',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const dbp=(m,...a)=>idb.then(d=>d?new Promise(r=>{try{const q=d.transaction('f',m=='get'?'readonly':'readwrite').objectStore('f')[m](...a);q.onsuccess=()=>r(q.result===undefined?0:q.result);q.onerror=()=>r(null)}catch(e){r(null)}}):null);
+const KI={pdf:'PDF',video:'VID',image:'IMG',audio:'AUD',link:'LINK',file:'FILE'};
+function kind(it){if(it.k=='link')return'link';const t=it.ty||'';if(t.startsWith('image'))return'image';if(t.startsWith('video'))return'video';if(t.startsWith('audio'))return'audio';if(t=='application/pdf'||/\.pdf$/i.test(it.n))return'pdf';return'file'}
+const sideH=p=>`<label class="tile add2">+<small>file</small><input type="file" multiple hidden class="fi" data-pid="${p.id}"></label><label class="tile add2">+<small>media</small><input type="file" multiple hidden accept="image/*,video/*" class="fi" data-pid="${p.id}"></label><button class="tile add2" data-a="lopen" data-pid="${p.id}">+<small>link</small></button>`+(p.items||[]).map(it=>`<button class="tile" data-a="vopen" data-pid="${p.id}" data-id="${it.id}" title="${esc(it.n)}"><img class="th" alt="" hidden><b class="k-${kind(it)}">${KI[kind(it)]}</b><small>${esc(it.n)}</small></button>`).join('');
+async function thumbs(p){for(const it of p.items||[]){if(kind(it)!='image')continue;const bl=await dbp('get',it.id),im=document.querySelector(`#s-${p.id} [data-id="${it.id}"] img`);if(bl&&im){im.src=URL.createObjectURL(bl);im.hidden=false}}}
+const side=p=>{const s=$('#s-'+p.id);if(s){s.innerHTML=sideH(p);thumbs(p)}};
+const two=(b,fn)=>{if(b.dataset.c){fn();return}b.dataset.c='1';const o=b.innerHTML;b.textContent='urappo?';setTimeout(()=>{if(b.isConnected){b.dataset.c='';b.innerHTML=o}},3000)};
+act.ndel=b=>two(b,()=>{S.notes=S.notes.filter(n=>n.id!=b.dataset.id);save();rNotes()});
+act.pdel=b=>two(b,()=>{const p=getP(b.dataset.pid);if(!p||p.id=='home')return;(p.items||[]).forEach(i=>dbp('delete',i.id));S.projects=S.projects.filter(q=>q.id!=p.id);save();rProj(0)});
+act.padd=()=>{const i=$('#np'),v=i.value.trim().slice(0,40);if(!v)return;const p={id:uid(),name:v,body:'',items:[]};S.projects.unshift(p);S.open=p.id;save();rProj()};
+act.popen=b=>{S.open=b.dataset.id;rProj()};
+act.pback=()=>{S.open=null;rProj()};
+let curU='';
+act.lopen=b=>{const l=$('#l-'+b.dataset.pid);l.classList.toggle('on');if(l.classList.contains('on'))l.querySelector('input').focus()};
+act.lsave=b=>{const p=getP(b.dataset.pid),l=$('#l-'+p.id),i=l.querySelector('input');let u=i.value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;let n=u;try{n=new URL(u).hostname.replace(/^www\./,'')}catch(e){}(p.items=p.items||[]).push({id:uid(),k:'link',n,u});i.value='';l.classList.remove('on');save();side(p)};
+act.vclose=()=>{$('#vw').classList.remove('on');$('#vw').innerHTML=''};
+act.vopen=async b=>{const p=getP(b.dataset.pid),it=(p.items||[]).find(i=>i.id==b.dataset.id);if(!it)return;const k=kind(it);let h=`<div class="add" style="justify-content:space-between;margin:0 0 10px"><b class="c" style="word-break:break-all">${esc(it.n)}</b><button data-a="vclose">adakku</button></div>`;
+ if(k=='link')h+=`<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(it.u)}" target="_blank" rel="noopener noreferrer">video thurakku</a><div class="dim" style="margin-top:8px;word-break:break-all">${esc(it.u)}</div>`;
+ else{const bl=await dbp('get',it.id);if(!bl)h+='<div class="r">Fayil kittiyilla.</div>';else{if(curU)URL.revokeObjectURL(curU);curU=URL.createObjectURL(bl);h+=k=='image'?`<img src="${curU}" alt="" style="max-width:100%">`:k=='video'?`<video src="${curU}" controls playsinline style="max-width:100%"></video>`:k=='audio'?`<audio src="${curU}" controls style="width:100%"></audio>`:k=='pdf'?`<iframe src="${curU}" title="pdf" style="width:100%;height:65vh;border:1px solid var(--ln);background:#fff"></iframe>`:'';h+=`<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="${curU}" target="_blank" download="${esc(it.n)}">open / download</a>`}}
+ h+=`<button class="rm" style="margin-top:14px" data-a="vdel" data-pid="${p.id}" data-id="${it.id}">maayikku</button>`;$('#vw').innerHTML=h;$('#vw').classList.add('on')};
+act.vdel=b=>{const p=getP(b.dataset.pid);p.items=(p.items||[]).filter(i=>i.id!=b.dataset.id);dbp('delete',b.dataset.id);save();act.vclose();side(p)};
+document.addEventListener('change',async e=>{const t=e.target;if(!t.classList.contains('fi'))return;const p=getP(t.dataset.pid),fs=[...t.files];t.value='';for(const f of fs){const id=uid(),r=await dbp('put',f,id);if(r==null){say(p,'r','Save aayilla: '+f.name);$('#o-'+p.id).innerHTML=outH(p);continue}(p.items=p.items||[]).push({id,k:'file',n:f.name,ty:f.type})}save();side(p)});
+const ftShow=()=>{const e=$('#ft');if(e)e.textContent=pad(Math.floor(FT.s/60))+':'+pad(FT.s%60)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&act[b.dataset.a])act[b.dataset.a](b)});
+document.addEventListener('keydown',e=>{if(e.key!='Enter')return;const t=e.target;
+ if(t.classList.contains('cmd')){const p=getP(t.dataset.pid),v=t.value;t.value='';if(p)run(p,v);const n=document.querySelector(`.cmd[data-pid="${p&&p.id}"]`);if(n)n.focus()}
+ else if(t.hasAttribute('data-e')){const bt=t.closest('.add').querySelector('button');if(bt)bt.click()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.pnid||t.dataset.pbid){const p=getP(t.dataset.pnid||t.dataset.pbid);if(p){if(t.dataset.pnid)p.name=t.value;else p.body=t.value;save()}}if(t.dataset.ntid){const n=S.notes.find(x=>x.id==t.dataset.ntid);if(n){n.t=t.value;save()}}if(t.dataset.nid){const n=S.notes.find(x=>x.id==t.dataset.nid);if(n){n.x=t.value;save()}}});
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)$('#pager').scrollTo({left:+b.dataset.n*$('#pager').clientWidth,behavior:'smooth'})});
+const navOn=()=>{const p=$('#pager'),i=Math.round(p.scrollLeft/Math.max(1,p.clientWidth));document.querySelectorAll('#nav button').forEach((b,j)=>b.classList.toggle('on',j==i))};
+$('#pager').addEventListener('scroll',navOn,{passive:true});
+$('#ipager').addEventListener('scroll',chipOn,{passive:true});
+/* language */
+let LG=S.lang||'mg',RE,MP;
+const D=[['Today','Today','ഇന്ന്'],['Lakshyam','Goals','ലക്ഷ്യം'],['Notes','Notes','കുറിപ്പുകൾ'],['Projects','Projects','പ്രൊജക്റ്റുകൾ'],['Nale','Tomorrow','നാളെ'],['Week Plan','Week Plan','ആഴ്ച പ്ലാൻ'],['Innu onnum illa. Week Plan-il cherkku.','Nothing for today. Add in Week Plan.','ഇന്ന് ഒന്നുമില്ല. ആഴ്ച പ്ലാനിൽ ചേർക്കൂ.'],['Innu ','Today ','ഇന്ന് '],['cheythu','done','ചെയ്തു'],['day streak','day streak','ദിവസം തുടർച്ച'],['Ormma:','Reminder:','ഓർമ്മ:'],['innathekku mathram...','Only for today...','ഇന്നത്തേക്ക് മാത്രം...'],['nale raavile...','Tomorrow morning...','നാളെ രാവിലെ...'],[' raavile enthu venam? Thaazhe ezhuthu.',' morning: what is needed? Write below.',' രാവിലെ എന്താണ് വേണ്ടത്? താഴെ എഴുതൂ.'],['-il cheyyendath...',': things to do...','-ൽ ചെയ്യാനുള്ളത്...'],['onnum illa.','nothing yet.','ഒന്നുമില്ല.'],['Onnum illa.','Nothing yet.','ഒന്നുമില്ല.'],['Focus Timer','Focus Timer','ഫോക്കസ് ടൈമർ'],['start','start','തുടങ്ങൂ'],['pause','pause','നിർത്തൂ'],['resume','resume','തുടരൂ'],['restart','restart','വീണ്ടും തുടങ്ങൂ'],['set','set','സെറ്റ്'],['ishtamulla minutes','custom minutes','ഇഷ്ടമുള്ള മിനിറ്റ്'],['Kazhinju! Vishramikku.','Done! Take a break.','കഴിഞ്ഞു! വിശ്രമിക്കൂ.'],['Jeevithathile Lakshyangal','Life Goals','ജീവിത ലക്ഷ്യങ്ങൾ'],['Ee Year','This Year','ഈ വർഷം'],['Ee Month','This Month','ഈ മാസം'],['Ee Week','This Week','ഈ ആഴ്ച'],['puthiya lakshyam...','New goal...','പുതിയ ലക്ഷ്യം...'],['+ Puthiya Note','+ New Note','+ പുതിയ കുറിപ്പ്'],['Note-inte peru...','Note title...','കുറിപ്പിന്റെ പേര്...'],['Ishtamullath ezhuthikko...','Write anything...','ഇഷ്ടമുള്ളത് എഴുതൂ...'],['ezhuthikko...','Write here...','ഇവിടെ എഴുതൂ...'],['Delete','Delete','ഡിലീറ്റ്'],['Project-inte peru...','Project name...','പ്രൊജക്റ്റിന്റെ പേര്...'],['Project onnum illa. Mukalil peru ezhuthi Create amarthu.','No projects yet. Type a name above and tap Create.','പ്രൊജക്റ്റ് ഒന്നുമില്ല. മുകളിൽ പേര് എഴുതി ഉണ്ടാക്കൂ അമർത്തൂ.'],['Create','Create','ഉണ്ടാക്കൂ'],['items','items','ഇനങ്ങൾ'],['item','item','ഇനം'],['Back','Back','പിന്നിലേക്ക്'],['Video link (https://...)','Video link (https://...)','വീഡിയോ ലിങ്ക് (https://...)'],['save','save','സേവ്'],['Photos, videos and files','Photos, videos and files','ഫോട്ടോ, വീഡിയോ, ഫയലുകൾ'],['file','file','ഫയൽ'],['media','media','ഫോട്ടോ/വീഡിയോ'],['link','link','ലിങ്ക്'],['adakku','close','അടയ്ക്കൂ'],['video thurakku','open video','വീഡിയോ തുറക്കൂ'],['Fayil kittiyilla.','File not found.','ഫയൽ കണ്ടില്ല.'],['open / download','open / download','തുറക്കൂ / ഡൗൺലോഡ്'],['maayikku','delete','മായ്ക്കൂ'],['urappo?','Sure?','ഉറപ്പാണോ?'],['Njaan','Me','ഞാൻ'],['Ee Maasathe Achievement','This Month Achievements','ഈ മാസത്തെ നേട്ടങ്ങൾ'],['Ee maasam innum onnum tick cheythittilla.','Nothing ticked this month yet.','ഈ മാസം ഇതുവരെ ഒന്നും ടിക്ക് ചെയ്തിട്ടില്ല.'],['Kanakku','Stats','കണക്ക്'],['divasam thudarchayayi','days in a row','ദിവസം തുടർച്ചയായി'],['raavile karyam ee maasam cheythu','morning tasks done this month','രാവിലത്തെ കാര്യങ്ങൾ ഈ മാസം ചെയ്തു'],['lakshyam ee maasam nediyedutthu','goals achieved this month','ലക്ഷ്യങ്ങൾ ഈ മാസം നേടി'],['Sunday','Sunday','ഞായർ'],['Monday','Monday','തിങ്കൾ'],['Tuesday','Tuesday','ചൊവ്വ'],['Wednesday','Wednesday','ബുധൻ'],['Thursday','Thursday','വ്യാഴം'],['Friday','Friday','വെള്ളി'],['Saturday','Saturday','ശനി'],['Sun','Sun','ഞാ'],['Mon','Mon','തി'],['Tue','Tue','ചൊ'],['Wed','Wed','ബു'],['Thu','Thu','വ്യാ'],['Fri','Fri','വെ'],['Sat','Sat','ശ']];
+function build(){MP={};D.forEach(d=>{MP[d[0]]=LG=='en'?d[1]:d[2]});RE=new RegExp(Object.keys(MP).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')).join('|'),'g')}
+const skip=n=>{const e=n.nodeType==3?n.parentElement:n;return !e||!!e.closest('textarea,.tx,.pcard b,script,style')};
+const rep=s=>s.replace(RE,m=>MP[m]);
+function tr(root){if(LG=='mg'||!root)return;if(root.nodeType==3){if(!skip(root))root.nodeValue=rep(root.nodeValue);return}if(root.nodeType!=1)return;const w=document.createTreeWalker(root,4),L=[];let n;while(n=w.nextNode())L.push(n);L.forEach(x=>{if(!skip(x))x.nodeValue=rep(x.nodeValue)});[root,...root.querySelectorAll('[placeholder],[title]')].forEach(e=>{['placeholder','title'].forEach(a=>{const v=e.getAttribute&&e.getAttribute(a);if(v)e.setAttribute(a,rep(v))})})}
+if(LG!='mg')build();
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(tr))).observe(document.body,{childList:true,subtree:true});
+document.querySelectorAll('#nav button').forEach(b=>b.dataset.o=b.textContent);
+$('#lang').value=LG;
+$('#lang').addEventListener('change',e=>{LG=e.target.value;S.lang=LG;save();if(LG!='mg')build();document.querySelectorAll('#nav button').forEach(b=>{b.textContent=b.dataset.o});tr($('#nav'));rInnu();rGoals();rNotes();rProj();rProf()});
+rInnu();rGoals();rNotes();rProj();rProf();navOn();tr($('#nav'));
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body></html>
